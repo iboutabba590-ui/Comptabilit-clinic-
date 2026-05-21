@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0f172a"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Compta Dentaire"/>
+<title>💼 Comptabilité Cabinet Dentaire</title>
+<style>
+:root{
+  --bg:#0a0f1e;--bg2:#0f1729;--card:#131d35;--card2:#1a2847;
+  --border:#1e3060;--accent:#3b82f6;--accent2:#1d4ed8;
+  --emerald:#10b981;--rose:#f43f5e;--amber:#f59e0b;--violet:#8b5cf6;
+  --text:#e2e8f0;--muted:#64748b;--radius:16px;--r-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+.header{position:sticky;top:0;z-index:100;background:rgba(10,15,30,0.97);border-bottom:1px solid var(--border);padding:13px 16px;display:flex;align-items:center;gap:12px;}
+.logo{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),var(--violet));border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.header h1{font-size:16px;font-weight:800;color:#fff;}
+.header p{font-size:11px;color:var(--muted);}
+.month-badge{margin-left:auto;background:var(--card2);border:1px solid var(--border);padding:7px 11px;border-radius:9px;font-size:12px;font-weight:700;color:var(--accent);cursor:pointer;white-space:nowrap;flex-shrink:0;}
+
+.nav{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;position:sticky;top:70px;z-index:99;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{flex:1;min-width:62px;padding:10px 4px;border:none;background:transparent;color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;border-bottom:3px solid transparent;transition:all .2s;text-transform:uppercase;}
+.nav-btn .ico{font-size:17px;}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+.page{display:none;padding:14px;animation:fadeIn .2s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+
+.sec{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:18px 0 10px;display:flex;align-items:center;gap:8px;}
+.sec::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+@media(min-width:500px){.grid4{grid-template-columns:repeat(4,1fr);}}
+
+.bc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;position:relative;overflow:hidden;}
+.bc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.bc.g::before{background:var(--emerald);}.bc.r::before{background:var(--rose);}.bc.b::before{background:var(--accent);}.bc.a::before{background:var(--amber);}
+.bc .ico{font-size:22px;margin-bottom:5px;}
+.bc .val{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;}
+.bc .lbl{font-size:11px;color:var(--muted);margin-top:2px;}
+.bc.g .val{color:var(--emerald);}.bc.r .val{color:var(--rose);}.bc.b .val{color:var(--accent);}.bc.a .val{color:var(--amber);}
+
+.solde{border-radius:var(--radius);padding:16px 18px;display:flex;align-items:center;gap:13px;margin-bottom:14px;}
+.solde.pos{background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(16,185,129,.05));border:1px solid rgba(16,185,129,.25);}
+.solde.neg{background:linear-gradient(135deg,rgba(244,63,94,.15),rgba(244,63,94,.05));border:1px solid rgba(244,63,94,.25);}
+.solde .sico{font-size:34px;}
+.solde .sval{font-size:26px;font-weight:800;}
+.solde.pos .sval{color:var(--emerald);}.solde.neg .sval{color:var(--rose);}
+.solde .slbl{font-size:11px;color:var(--muted);}
+
+.pw{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;}
+.pl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px;}
+.pb{height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.pf{height:100%;border-radius:4px;transition:width .5s;}
+.pf.g{background:var(--emerald);}.pf.r{background:var(--rose);}
+
+.fc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.full{grid-column:1/-1;}
+.fg label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+.fg input,.fg select{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:11px 12px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s;width:100%;font-family:inherit;}
+.fg input:focus,.fg select:focus{border-color:var(--accent);}
+.fg select option{background:var(--card);}
+
+.btn-row{display:flex;gap:9px;margin-top:12px;}
+.btn{flex:1;padding:12px;border:none;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px;font-family:inherit;}
+.btn:active{transform:scale(.95);}
+.btn-p{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;}
+.btn-g{background:linear-gradient(135deg,var(--emerald),#059669);color:#fff;}
+.btn-r{background:linear-gradient(135deg,var(--rose),#be123c);color:#fff;}
+.btn-gh{background:var(--card2);color:var(--text);border:1px solid var(--border);}
+
+.tx{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;}
+.tx:active{transform:scale(.98);}
+.tx.inc{border-left:4px solid var(--emerald);}.tx.exp{border-left:4px solid var(--rose);}
+.tx .txi{font-size:24px;flex-shrink:0;}
+.tx .txinfo{flex:1;min-width:0;}
+.tx .txd{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx .txc{font-size:11px;color:var(--muted);margin-top:1px;}
+.tx .txdate{font-size:10px;color:var(--muted);}
+.tx .txa{font-size:15px;font-weight:800;flex-shrink:0;}
+.tx.inc .txa{color:var(--emerald);}.tx.exp .txa{color:var(--rose);}
+
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex-shrink:0;padding:7px 13px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--card2);color:var(--muted);transition:all .2s;}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+.search{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:11px 15px;color:var(--text);font-size:14px;width:100%;outline:none;margin-bottom:12px;font-family:inherit;}
+.search:focus{border-color:var(--accent);}
+
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty .eico{font-size:46px;margin-bottom:10px;}
+.empty p{font-size:13px;}
+
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:flex-end;justify-content:center;}
+.ov.open{display:flex;}
+.modal{background:var(--card2);border-radius:22px 22px 0 0;padding:20px 16px 30px;width:100%;max-width:600px;max-height:88vh;overflow-y:auto;animation:su .3s ease;}
+@keyframes su{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.mh{width:38px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;}
+.mt{font-size:17px;font-weight:800;margin-bottom:14px;}
+
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;}
+.mi{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:10px 4px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.mi.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.yr{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:8px;}
+.yb{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:6px 13px;font-size:16px;cursor:pointer;}
+.yv{font-size:18px;font-weight:800;}
+
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:var(--card2);color:#fff;padding:10px 20px;border-radius:50px;font-size:13px;font-weight:700;z-index:999;opacity:0;transition:opacity .3s;white-space:nowrap;border:1px solid var(--accent);}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">💼</div>
+  <div>
+    <h1>Comptabilité Dentaire</h1>
+    <p>Alhani Cabinet</p>
+  </div>
+  <div class="month-badge" id="mbadge" onclick="openModal('modal-month')">📅 ...</div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('dashboard')"><span class="ico">📊</span>Bilan</button>
+  <button class="nav-btn" onclick="showPage('recettes')"><span class="ico">💵</span>Recettes</button>
+  <button class="nav-btn" onclick="showPage('depenses')"><span class="ico">💸</span>Dépenses</button>
+  <button class="nav-btn" onclick="showPage('add')"><span class="ico">➕</span>Saisir</button>
+  <button class="nav-btn" onclick="showPage('historique')"><span class="ico">📋</span>Historique</button>
+</nav>
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="sec">📊 Bilan du mois</div>
+  <div class="grid4">
+    <div class="bc g"><div class="ico">💵</div><div class="val" id="d-rec">0</div><div class="lbl">Recettes (DA)</div></div>
+    <div class="bc r"><div class="ico">💸</div><div class="val" id="d-dep">0</div><div class="lbl">Dépenses (DA)</div></div>
+    <div class="bc b"><div class="ico">👥</div><div class="val" id="d-pat">0</div><div class="lbl">Patients (DA)</div></div>
+    <div class="bc a"><div class="ico">💊</div><div class="val" id="d-med">0</div><div class="lbl">Médicaments (DA)</div></div>
+  </div>
+  <div class="solde pos" id="solde-banner">
+    <div class="sico">💰</div>
+    <div><div class="sval" id="d-solde">0 DA</div><div class="slbl">Solde net du mois</div></div>
+  </div>
+  <div class="pw">
+    <div class="pl"><span style="color:var(--emerald);font-weight:700;">💵 Recettes</span><span id="pct-rec">0%</span></div>
+    <div class="pb"><div class="pf g" id="pr-rec" style="width:0%"></div></div>
+    <div class="pl" style="margin-top:8px;"><span style="color:var(--rose);font-weight:700;">💸 Dépenses</span><span id="pct-dep">0%</span></div>
+    <div class="pb"><div class="pf r" id="pr-dep" style="width:0%"></div></div>
+  </div>
+  <div class="sec">📈 Répartition dépenses</div>
+  <div id="d-repartition"></div>
+  <div class="sec">🕐 Dernières transactions</div>
+  <div id="d-recentes"></div>
+</div>
+
+<!-- RECETTES -->
+<div class="page" id="page-recettes">
+  <div class="sec">💵 Recettes du mois</div>
+  <div class="grid2">
+    <div class="bc g"><div class="ico">🏥</div><div class="val" id="r-pat">0</div><div class="lbl">Patients (DA)</div></div>
+    <div class="bc b"><div class="ico">➕</div><div class="val" id="r-aut">0</div><div class="lbl">Autres (DA)</div></div>
+  </div>
+  <div id="recettes-list"></div>
+</div>
+
+<!-- DÉPENSES -->
+<div class="page" id="page-depenses">
+  <div class="sec">💸 Dépenses du mois</div>
+  <div class="chips" id="dep-chips">
+    <button class="chip active" onclick="filterDep('all',this)">Tout</button>
+    <button class="chip" onclick="filterDep('medicaments',this)">💊 Médicaments</button>
+    <button class="chip" onclick="filterDep('materiel',this)">🔧 Matériel</button>
+    <button class="chip" onclick="filterDep('salaires',this)">👩‍⚕️ Salaires</button>
+    <button class="chip" onclick="filterDep('loyer',this)">🏠 Loyer</button>
+    <button class="chip" onclick="filterDep('electricite',this)">⚡ Électricité</button>
+    <button class="chip" onclick="filterDep('autre',this)">📦 Autre</button>
+  </div>
+  <div id="depenses-list"></div>
+</div>
+
+<!-- SAISIR -->
+<div class="page" id="page-add">
+  <div class="sec">💵 Nouvelle Recette</div>
+  <div class="fc">
+    <div class="fg2">
+      <div class="fg full">
+        <label>TYPE</label>
+        <select id="a-rtype" onchange="rtypeChange()">
+          <option value="patients">👥 Recette Patients (total journée)</option>
+          <option value="autre">➕ Autre recette</option>
+        </select>
+      </div>
+      <div class="fg full" id="a-rdesc-wrap" style="display:none;">
+        <label>DESCRIPTION</label>
+        <input type="text" id="a-rdesc" placeholder="Description..."/>
+      </div>
+      <div class="fg">
+        <label>MONTANT (DA) *</label>
+        <input type="number" id="a-rmontant" placeholder="0" inputmode="numeric"/>
+      </div>
+      <div class="fg">
+        <label>DATE *</label>
+        <input type="date" id="a-rdate"/>
+      </div>
+      <div class="fg full">
+        <label>NOTE</label>
+        <input type="text" id="a-rnote" placeholder="Remarque optionnelle..."/>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-g" onclick="addRecette()">✅ Enregistrer Recette</button></div>
+  </div>
+
+  <div class="sec">💸 Nouvelle Dépense</div>
+  <div class="fc">
+    <div class="fg2">
+      <div class="fg full">
+        <label>CATÉGORIE *</label>
+        <select id="a-dcat">
+          <option value="medicaments">💊 Médicaments / Produits</option>
+          <option value="materiel">🔧 Matériel dentaire</option>
+          <option value="salaires">👩‍⚕️ Salaires / Personnel</option>
+          <option value="loyer">🏠 Loyer / Charges</option>
+          <option value="electricite">⚡ Électricité / Eau</option>
+          <option value="entretien">🧹 Entretien / Nettoyage</option>
+          <option value="formation">📚 Formation / Congrès</option>
+          <option value="autre">📦 Autre dépense</option>
+        </select>
+      </div>
+      <div class="fg full">
+        <label>DESCRIPTION *</label>
+        <input type="text" id="a-ddesc" placeholder="Ex: Achat anesthésie, gants..."/>
+      </div>
+      <div class="fg">
+        <label>MONTANT (DA) *</label>
+        <input type="number" id="a-dmontant" placeholder="0" inputmode="numeric"/>
+      </div>
+      <div class="fg">
+        <label>DATE *</label>
+        <input type="date" id="a-ddate"/>
+      </div>
+      <div class="fg full">
+        <label>FOURNISSEUR / NOTE</label>
+        <input type="text" id="a-dnote" placeholder="Nom fournisseur, n° facture..."/>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-r" onclick="addDepense()">✅ Enregistrer Dépense</button></div>
+  </div>
+  <br/>
+</div>
+
+<!-- HISTORIQUE -->
+<div class="page" id="page-historique">
+  <div class="sec">📋 Toutes les transactions</div>
+  <input class="search" type="text" placeholder="🔍 Rechercher..." id="hist-search" oninput="renderHistorique()"/>
+  <div class="chips">
+    <button class="chip active" onclick="filterHist('all',this)">Tout</button>
+    <button class="chip" onclick="filterHist('recette',this)">💵 Recettes</button>
+    <button class="chip" onclick="filterHist('depense',this)">💸 Dépenses</button>
+  </div>
+  <div id="hist-list"></div>
+</div>
+
+<!-- MODAL MONTH -->
+<div class="ov" id="modal-month" onclick="closeModal('modal-month')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mh"></div>
+    <div class="mt">📅 Choisir la période</div>
+    <div class="yr">
+      <button class="yb" onclick="changeYear(-1)">◀</button>
+      <div class="yv" id="ydisplay">2025</div>
+      <button class="yb" onclick="changeYear(1)">▶</button>
+    </div>
+    <div class="mgrid" id="mgrid"></div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn btn-gh" onclick="closeModal('modal-month')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDIT -->
+<div class="ov" id="modal-edit" onclick="closeModal('modal-edit')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mh"></div>
+    <div class="mt" id="edit-title">✏ Modifier</div>
+    <div class="fg" style="margin-bottom:10px;"><label>DESCRIPTION</label><input type="text" id="edit-desc"/></div>
+    <div class="fg" style="margin-bottom:10px;"><label>MONTANT (DA)</label><input type="number" id="edit-montant" inputmode="numeric"/></div>
+    <div class="fg" style="margin-bottom:10px;"><label>DATE</label><input type="date" id="edit-date"/></div>
+    <div class="fg" style="margin-bottom:10px;"><label>NOTE</label><input type="text" id="edit-note"/></div>
+    <div class="fg" id="edit-cat-wrap" style="margin-bottom:10px;display:none;">
+      <label>CATÉGORIE</label>
+      <select id="edit-cat">
+        <option value="medicaments">💊 Médicaments / Produits</option>
+        <option value="materiel">🔧 Matériel dentaire</option>
+        <option value="salaires">👩‍⚕️ Salaires / Personnel</option>
+        <option value="loyer">🏠 Loyer / Charges</option>
+        <option value="electricite">⚡ Électricité / Eau</option>
+        <option value="entretien">🧹 Entretien</option>
+        <option value="formation">📚 Formation</option>
+        <option value="autre">📦 Autre</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="saveEdit()">💾 Enregistrer</button>
+      <button class="btn btn-r" onclick="deleteEntry()">🗑 Supprimer</button>
+    </div>
+    <div class="btn-row"><button class="btn btn-gh" onclick="closeModal('modal-edit')">✖ Annuler</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONSTANTS ──
+const MF = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const CI = {patients:'👥',autre:'➕',medicaments:'💊',materiel:'🔧',salaires:'👩‍⚕️',loyer:'🏠',electricite:'⚡',entretien:'🧹',formation:'📚'};
+const CL = {patients:'Patients',autre:'Autre recette',medicaments:'Médicaments',materiel:'Matériel dentaire',salaires:'Salaires',loyer:'Loyer/Charges',electricite:'Électricité/Eau',entretien:'Entretien',formation:'Formation',autre_dep:'Autre dépense'};
+
+// ── STATE ──
+let DB = JSON.parse(localStorage.getItem('cd_v2') || '[]');
+const now = new Date();
+let CY = now.getFullYear(), CM = now.getMonth();
+let depF = 'all', histF = 'all', editIdx = -1, tmpY = CY;
+
+const save = () => localStorage.setItem('cd_v2', JSON.stringify(DB));
+const fmt  = n  => Math.round(n).toLocaleString('fr-DZ');
+const today = () => new Date().toISOString().split('T')[0];
+const getMonth = () => DB.filter(d => { const dt=new Date(d.date); return dt.getFullYear()===CY && dt.getMonth()===CM; });
+
+// ── TOAST ──
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── NAV ──
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  ['dashboard','recettes','depenses','add','historique'].forEach((p,i)=>{
+    if(p===id) document.querySelectorAll('.nav-btn')[i].classList.add('active');
+  });
+  ({dashboard:renderDashboard,recettes:renderRecettes,depenses:renderDepenses,historique:renderHistorique})[id]?.();
+}
+
+// ── MONTH BADGE ──
+function updateBadge(){ document.getElementById('mbadge').textContent = `📅 ${MF[CM]} ${CY}`; }
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const md=getMonth();
+  const recs=md.filter(d=>d.type==='recette');
+  const deps=md.filter(d=>d.type==='depense');
+  const tRec=recs.reduce((s,d)=>s+d.montant,0);
+  const tDep=deps.reduce((s,d)=>s+d.montant,0);
+  const tPat=recs.filter(d=>d.cat==='patients').reduce((s,d)=>s+d.montant,0);
+  const tMed=deps.filter(d=>d.cat==='medicaments').reduce((s,d)=>s+d.montant,0);
+  const solde=tRec-tDep;
+  const tot=tRec+tDep||1;
+  const prec=Math.round(tRec/tot*100), pdep=Math.round(tDep/tot*100);
+
+  document.getElementById('d-rec').textContent=fmt(tRec);
+  document.getElementById('d-dep').textContent=fmt(tDep);
+  document.getElementById('d-pat').textContent=fmt(tPat);
+  document.getElementById('d-med').textContent=fmt(tMed);
+  document.getElementById('d-solde').textContent=(solde>=0?'+':'')+fmt(solde)+' DA';
+  document.getElementById('solde-banner').className='solde '+(solde>=0?'pos':'neg');
+  document.getElementById('pr-rec').style.width=prec+'%';
+  document.getElementById('pr-dep').style.width=pdep+'%';
+  document.getElementById('pct-rec').textContent=prec+'%';
+  document.getElementById('pct-dep').textContent=pdep+'%';
+
+  // Répartition
+  const cats={};
+  deps.forEach(d=>{ cats[d.cat]=(cats[d.cat]||0)+d.montant; });
+  const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const rel=document.getElementById('d-repartition');
+  rel.innerHTML = sorted.length ? sorted.map(([c,v])=>{
+    const p=tDep?Math.round(v/tDep*100):0;
+    return `<div class="pw" style="margin-bottom:8px;">
+      <div class="pl"><span>${CI[c]||'📦'} ${CL[c]||c}</span><span style="color:var(--rose);font-weight:700;">${fmt(v)} DA · ${p}%</span></div>
+      <div class="pb"><div class="pf r" style="width:${p}%;"></div></div>
+    </div>`;
+  }).join('') : '<div class="empty"><div class="eico">📊</div><p>Aucune dépense ce mois</p></div>';
+
+  // Récentes
+  const recent=[...md].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+  document.getElementById('d-recentes').innerHTML = recent.length
+    ? recent.map(txHtml).join('')
+    : '<div class="empty"><div class="eico">💫</div><p>Aucune transaction ce mois</p></div>';
+}
+
+// ── RECETTES ──
+function renderRecettes(){
+  const md=getMonth().filter(d=>d.type==='recette');
+  document.getElementById('r-pat').textContent=fmt(md.filter(d=>d.cat==='patients').reduce((s,d)=>s+d.montant,0));
+  document.getElementById('r-aut').textContent=fmt(md.filter(d=>d.cat!=='patients').reduce((s,d)=>s+d.montant,0));
+  const el=document.getElementById('recettes-list');
+  el.innerHTML=md.length ? [...md].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(txHtml).join('')
+    : '<div class="empty"><div class="eico">💵</div><p>Aucune recette ce mois</p></div>';
+}
+
+// ── DÉPENSES ──
+function renderDepenses(){
+  let md=getMonth().filter(d=>d.type==='depense');
+  if(depF!=='all') md=md.filter(d=>d.cat===depF);
+  const el=document.getElementById('depenses-list');
+  el.innerHTML=md.length ? [...md].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(txHtml).join('')
+    : '<div class="empty"><div class="eico">💸</div><p>Aucune dépense</p></div>';
+}
+
+function filterDep(cat,btn){
+  depF=cat;
+  document.querySelectorAll('#dep-chips .chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDepenses();
+}
+
+// ── HISTORIQUE ──
+function renderHistorique(){
+  const q=(document.getElementById('hist-search')?.value||'').toLowerCase();
+  let all=[...DB].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(histF==='recette') all=all.filter(d=>d.type==='recette');
+  if(histF==='depense') all=all.filter(d=>d.type==='depense');
+  if(q) all=all.filter(d=>(d.desc||'').toLowerCase().includes(q)||(d.note||'').toLowerCase().includes(q));
+  const el=document.getElementById('hist-list');
+  el.innerHTML=all.length ? all.map(txHtml).join('')
+    : '<div class="empty"><div class="eico">📋</div><p>Aucun résultat</p></div>';
+}
+
+function filterHist(type,btn){
+  histF=type;
+  document.querySelectorAll('#page-historique .chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHistorique();
+}
+
+// ── TX HTML ──
+function txHtml(d){
+  const idx=DB.indexOf(d);
+  const isR=d.type==='recette';
+  const dt=new Date(d.date).toLocaleDateString('fr-DZ',{day:'2-digit',month:'short',year:'numeric'});
+  return `<div class="tx ${isR?'inc':'exp'}" onclick="openEdit(${idx})">
+    <div class="txi">${CI[d.cat]||'📦'}</div>
+    <div class="txinfo">
+      <div class="txd">${d.desc}</div>
+      <div class="txc">${CL[d.cat]||d.cat}${d.note?' · '+d.note:''}</div>
+      <div class="txdate">📅 ${dt}</div>
+    </div>
+    <div class="txa">${isR?'+':'-'}${fmt(d.montant)} DA</div>
+  </div>`;
+}
+
+// ── ADD RECETTE ──
+function rtypeChange(){
+  document.getElementById('a-rdesc-wrap').style.display =
+    document.getElementById('a-rtype').value==='autre' ? 'block' : 'none';
+}
+
+function addRecette(){
+  const cat=document.getElementById('a-rtype').value;
+  const montant=parseFloat(document.getElementById('a-rmontant').value)||0;
+  const date=document.getElementById('a-rdate').value;
+  if(!montant){ toast('❌ Montant obligatoire !'); return; }
+  if(!date){ toast('❌ Date obligatoire !'); return; }
+  const desc=cat==='patients'?'Recette patients':(document.getElementById('a-rdesc').value.trim()||'Autre recette');
+  DB.push({type:'recette',cat,desc,montant,date,note:document.getElementById('a-rnote').value.trim()});
+  save();
+  ['a-rmontant','a-rnote','a-rdesc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('a-rdate').value=today();
+  toast(`✅ Recette ${fmt(montant)} DA enregistrée !`);
+}
+
+// ── ADD DÉPENSE ──
+function addDepense(){
+  const cat=document.getElementById('a-dcat').value;
+  const desc=document.getElementById('a-ddesc').value.trim();
+  const montant=parseFloat(document.getElementById('a-dmontant').value)||0;
+  const date=document.getElementById('a-ddate').value;
+  if(!desc){ toast('❌ Description obligatoire !'); return; }
+  if(!montant){ toast('❌ Montant obligatoire !'); return; }
+  if(!date){ toast('❌ Date obligatoire !'); return; }
+  DB.push({type:'depense',cat,desc,montant,date,note:document.getElementById('a-dnote').value.trim()});
+  save();
+  ['a-ddesc','a-dmontant','a-dnote'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('a-ddate').value=today();
+  toast(`✅ Dépense ${fmt(montant)} DA enregistrée !`);
+}
+
+// ── EDIT ──
+function openEdit(idx){
+  editIdx=idx;
+  const d=DB[idx];
+  document.getElementById('edit-title').textContent=d.type==='recette'?'✏ Modifier Recette':'✏ Modifier Dépense';
+  document.getElementById('edit-desc').value=d.desc;
+  document.getElementById('edit-montant').value=d.montant;
+  document.getElementById('edit-date').value=d.date;
+  document.getElementById('edit-note').value=d.note||'';
+  const cw=document.getElementById('edit-cat-wrap');
+  if(d.type==='depense'){ cw.style.display='flex'; document.getElementById('edit-cat').value=d.cat; }
+  else cw.style.display='none';
+  openModal('modal-edit');
+}
+
+function saveEdit(){
+  if(editIdx<0) return;
+  const d=DB[editIdx];
+  d.desc=document.getElementById('edit-desc').value.trim()||d.desc;
+  d.montant=parseFloat(document.getElementById('edit-montant').value)||d.montant;
+  d.date=document.getElementById('edit-date').value||d.date;
+  d.note=document.getElementById('edit-note').value.trim();
+  if(d.type==='depense') d.cat=document.getElementById('edit-cat').value;
+  save(); closeModal('modal-edit'); toast('✅ Modifié !'); refresh();
+}
+
+function deleteEntry(){
+  if(editIdx<0) return;
+  if(!confirm('Supprimer cette transaction ?')) return;
+  DB.splice(editIdx,1);
+  save(); closeModal('modal-edit'); toast('🗑 Supprimé !'); refresh();
+}
+
+function refresh(){
+  const active=document.querySelector('.page.active')?.id.replace('page-','');
+  ({dashboard:renderDashboard,recettes:renderRecettes,depenses:renderDepenses,historique:renderHistorique})[active]?.();
+}
+
+// ── MONTH PICKER ──
+function changeYear(d){ tmpY+=d; document.getElementById('ydisplay').textContent=tmpY; renderMgrid(); }
+
+function renderMgrid(){
+  document.getElementById('mgrid').innerHTML=MF.map((m,i)=>
+    `<div class="mi ${i===CM&&tmpY===CY?'active':''}" onclick="selectMonth(${i})">${m}</div>`
+  ).join('');
+}
+
+function selectMonth(m){
+  CM=m; CY=tmpY; updateBadge(); closeModal('modal-month'); refresh();
+}
+
+// ── MODALS ──
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// ── PWA — Service Worker inline ──
+const SW_CODE = `
+const CACHE='cd-v2';
+const FILES=['./'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});
+self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('./'))));});
+`;
+
+if('serviceWorker' in navigator){
+  const blob = new Blob([SW_CODE], {type:'application/javascript'});
+  const url  = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url).catch(()=>{});
+}
+
+// ── MANIFEST inline ──
+const manifest = {
+  name:'Comptabilité Cabinet Dentaire',
+  short_name:'ComptaDentaire',
+  start_url:'./',
+  display:'standalone',
+  background_color:'#0a0f1e',
+  theme_color:'#0f172a',
+  icons:[{src:'https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f4bc.png',sizes:'72x72',type:'image/png'}]
+};
+const mBlob = new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+const mUrl  = URL.createObjectURL(mBlob);
+document.querySelector('link[rel="manifest"]')?.remove();
+const mLink = document.createElement('link');
+mLink.rel='manifest'; mLink.href=mUrl;
+document.head.appendChild(mLink);
+
+// ── INIT ──
+document.getElementById('a-rdate').value=today();
+document.getElementById('a-ddate').value=today();
+tmpY=CY; updateBadge();
+renderDashboard();
+</script>
+</body>
+</html>
